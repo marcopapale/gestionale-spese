@@ -1,0 +1,38 @@
+# Gestionale Spese
+
+App nativa per macOS (SwiftUI + Swift Charts) per tenere sotto controllo entrate, spese, budget e risparmi.
+Tutti i dati restano sul Mac, con backup automatici locali.
+
+## Funzionalità
+
+- **Dashboard**: entrate, spese, risparmio e patrimonio del mese; flusso di cassa degli ultimi 12 mesi (passa sopra le barre per i dettagli), spese per categoria (ciambella interattiva), andamento del patrimonio, prossimi addebiti nei 30 giorni e stato dei budget.
+- **Entrate**: registro di stipendio, fatture, bonus, dividendi, rimborsi… anche come voci ricorrenti (conteggiate in automatico ogni mese).
+- **Spese**: mutuo/affitto, bollette, abbonamenti digitali, addebiti ricorrenti, carte di credito, assicurazioni, spesa, trasporti e altre categorie. Ricorrenza settimanale, mensile, bimestrale, trimestrale, semestrale o annuale, con data di fine opzionale.
+- **Budget**: limite mensile per categoria, con avviso se spendi più velocemente di quanto passa il mese e suggerimento automatico in base agli ultimi 3 mesi.
+- **Risparmi**: conti correnti, conti deposito, contanti, crypto, azioni, ETF, obbligazioni, fondi, fondo pensione, immobili. Ogni voce ha lo storico dei valori, il rendimento rispetto al capitale investito e un mini-grafico.
+- **Dati e backup**: backup automatico giornaliero (conserva gli ultimi 30, configurabile), backup manuale, ripristino con copia di sicurezza, cartella dei backup personalizzabile (es. iCloud Drive o disco esterno), esportazione JSON e CSV per Excel/Numbers.
+
+Scorciatoie: `⌘N` nuova spesa · `⇧⌘N` nuova entrata · `⌥⌘N` nuova voce di risparmio · `⇧⌘B` backup ora.
+
+## Installazione
+
+Serve macOS 14 o successivo e Xcode (o i Command Line Tools).
+
+```bash
+git clone https://github.com/marcopapale/gestionale-spese.git
+cd gestionale-spese
+./scripts/build-app.sh
+```
+
+L'app viene installata in `~/Applications/Gestionale Spese.app`. A fine compilazione la cartella `.build` viene cancellata per non occupare spazio (usa `KEEP_BUILD=1 ./scripts/build-app.sh` per tenerla).
+
+Per aggiornare l'app: `git pull && ./scripts/build-app.sh`.
+
+Per lavorare sul codice si può anche aprire `Package.swift` con Xcode.
+
+## Dove sono i dati
+
+- Dati: `~/Library/Application Support/GestionaleSpese/dati.json`
+- Backup: `~/Library/Application Support/GestionaleSpese/Backup/` (o la cartella scelta nell'app)
+
+Sono semplici file JSON leggibili. Se il file dati dovesse risultare danneggiato, l'app lo mette da parte e recupera automaticamente l'ultimo backup.
