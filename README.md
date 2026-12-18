@@ -37,11 +37,13 @@ Per aggiornare l'app: `git pull && ./scripts/build-app.sh`.
 
 Crea `dist/Gestionale Spese.dmg`, che funziona su Mac Apple Silicon e Intel con macOS 14 o successivo. Sull'altro Mac non servono né Xcode né il codice:
 
-1. Apri il DMG e trascina **Gestionale Spese** su **Applications** (Applicazioni).
+1. Apri il DMG e trascina **Gestionale Spese** su **Applicazioni**.
 2. Apri l'app. La prima volta macOS la blocca, perché non è autenticata ("notarizzata") da Apple:
    - **macOS 15 o successivo**: chiudi l'avviso, vai in **Impostazioni di Sistema > Privacy e sicurezza**, scorri fino a Sicurezza e premi **Apri comunque**.
    - **macOS 14**: fai clic destro sull'app, scegli **Apri** e conferma.
 3. Dalla volta successiva si apre normalmente.
+
+Lo sfondo della finestra è disegnato da `scripts/dmg-background.swift`. Durante la creazione si apre per qualche secondo una finestra del Finder e, la prima volta, macOS può chiedere il permesso di controllarlo.
 
 Il DMG contiene solo l'app, mai i tuoi dati: sull'altro Mac si parte da zero.
 
