@@ -40,17 +40,26 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/$EXEC_NAME"
 
-# Icona
-if [ -f "$ROOT/Resources/AppIcon.png" ]; then
-  ICONSET="$(mktemp -d)/AppIcon.iconset"
-  mkdir -p "$ICONSET"
-  for size in 16 32 128 256 512; do
-    sips -z $size $size "$ROOT/Resources/AppIcon.png" --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
-    sips -z $((size*2)) $((size*2)) "$ROOT/Resources/AppIcon.png" --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
-  done
-  iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
-  rm -rf "$(dirname "$ICONSET")"
+# Icona: Assets.car per macOS 26 e successivi, AppIcon.icns per macOS 14 e 15.
+# actool fa parte di Xcode; con i soli Command Line Tools si usa il PNG.
+ICON_TMP="$(mktemp -d)"
+ICON_NAME_KEY=""
+if xcrun actool "$ROOT/Resources/AppIcon.icon" --compile "$ICON_TMP" --app-icon AppIcon \
+     --platform macosx --target-device mac --minimum-deployment-target 14.0 \
+     --output-partial-info-plist "$ICON_TMP/icon.plist" >/dev/null 2>&1 && [ -f "$ICON_TMP/Assets.car" ]; then
+  cp "$ICON_TMP/Assets.car" "$APP/Contents/Resources/"
+  ICON_NAME_KEY="<key>CFBundleIconName</key><string>AppIcon</string>"
+else
+  echo "  (actool non disponibile: uso solo l'icona classica)"
 fi
+ICONSET="$ICON_TMP/AppIcon.iconset"
+mkdir -p "$ICONSET"
+for size in 16 32 128 256 512; do
+  sips -z $size $size "$ROOT/Resources/AppIcon.png" --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
+  sips -z $((size*2)) $((size*2)) "$ROOT/Resources/AppIcon.png" --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+rm -rf "$ICON_TMP"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -65,6 +74,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleShortVersionString</key><string>1.0</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
+  $ICON_NAME_KEY
   <key>CFBundleDevelopmentRegion</key><string>it</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.finance</string>
