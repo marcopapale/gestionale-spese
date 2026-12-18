@@ -11,8 +11,9 @@ Tutti i dati restano sul Mac, con backup automatici locali.
 - **Budget**: limite mensile per categoria, con avviso se spendi più velocemente di quanto passa il mese e suggerimento automatico in base agli ultimi 3 mesi.
 - **Risparmi**: conti correnti, conti deposito, contanti, crypto, azioni, ETF, obbligazioni, fondi, fondo pensione, immobili. Ogni voce ha lo storico dei valori, il rendimento rispetto al capitale investito e un mini-grafico.
 - **Dati e backup**: backup automatico giornaliero (conserva gli ultimi 30, configurabile), backup manuale, ripristino con copia di sicurezza, cartella dei backup personalizzabile (es. iCloud Drive o disco esterno), esportazione JSON e CSV per Excel/Numbers.
+- **Impostazioni**: il tuo nome, usato dalla dashboard per salutarti in base all'orario (es. "Buongiorno Marco"), e aspetto chiaro, scuro o automatico. Ogni account utente del Mac ha i propri dati separati.
 
-Scorciatoie: `⌘N` nuova spesa · `⇧⌘N` nuova entrata · `⌥⌘N` nuova voce di risparmio · `⇧⌘B` backup ora.
+Scorciatoie: `⌘N` nuova spesa · `⇧⌘N` nuova entrata · `⌥⌘N` nuova voce di risparmio · `⇧⌘B` backup ora · `⌘,` impostazioni.
 
 ## Installazione
 

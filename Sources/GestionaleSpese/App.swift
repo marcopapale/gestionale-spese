@@ -29,6 +29,15 @@ struct GestionaleSpeseApp: App {
                     .keyboardShortcut("b", modifiers: [.command, .shift])
             }
         }
+
+        // Finestra standard delle impostazioni (⌘,)
+        Settings {
+            SettingsView()
+                .environment(store)
+                .environment(\.locale, Fmt.locale)
+                .frame(width: 560, height: 580)
+                .background(Theme.canvas)
+        }
     }
 }
 

@@ -5,19 +5,13 @@ struct DashboardView: View {
     @Binding var selection: AppSection?
     @State private var month = Date()
 
-    private var greeting: String {
-        let hour = Fmt.calendar.component(.hour, from: Date())
-        switch hour {
-        case 5..<13: return "Buongiorno"
-        case 13..<18: return "Buon pomeriggio"
-        default: return "Buonasera"
-        }
-    }
+    /// Aggiornato quando l'app torna in primo piano, così il saluto segue l'orario.
+    @State private var now = Date()
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                PageHeader(title: greeting, subtitle: "Ecco come vanno le tue finanze") {
+                PageHeader(title: Greeting.text(name: store.data.settings.userName, at: now), subtitle: "Ecco come vanno le tue finanze") {
                     MonthSwitcher(month: $month)
                 }
 
@@ -42,6 +36,9 @@ struct DashboardView: View {
             }
             .padding(28)
             .animation(Theme.snappy, value: store.data.isEmpty)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            now = Date()
         }
     }
 
@@ -96,6 +93,27 @@ private struct WelcomeCard: View {
     @Environment(DataStore.self) private var store
     @Binding var selection: AppSection?
     @State private var appeared = 0
+    @State private var nameDraft = ""
+
+    private var nameField: some View {
+        HStack(spacing: 10) {
+            Text("Come ti chiami?").font(.headline)
+            TextField("Il tuo nome", text: $nameDraft, prompt: Text("Il tuo nome"))
+                .textFieldStyle(.roundedBorder)
+                .controlSize(.large)
+                .frame(maxWidth: 240)
+                .onSubmit(saveName)
+            Button("Salva", action: saveName)
+                .controlSize(.large)
+                .disabled(Greeting.clean(nameDraft).isEmpty)
+        }
+    }
+
+    private func saveName() {
+        let name = Greeting.clean(nameDraft)
+        guard !name.isEmpty else { return }
+        withAnimation(Theme.snappy) { store.data.settings.userName = name }
+    }
 
     var body: some View {
         Card(padding: 32) {
@@ -110,6 +128,10 @@ private struct WelcomeCard: View {
                         Text("Tutti i dati restano su questo Mac, con backup automatici giornalieri.")
                             .foregroundStyle(.secondary)
                     }
+                }
+                if Greeting.clean(store.data.settings.userName).isEmpty {
+                    nameField
+                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .leading)))
                 }
                 HStack(spacing: 14) {
                     step(icon: "arrow.down.left.circle.fill", color: Theme.income, title: "Aggiungi le entrate", text: "Stipendio, fatture, bonus…", section: .incomes)

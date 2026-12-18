@@ -39,6 +39,18 @@ enum Theme {
     static let bouncy = Animation.spring(response: 0.4, dampingFraction: 0.62)
 }
 
+extension AppAppearance {
+    /// Si applica all'intera app (finestre, fogli e pannelli); con `nil` segue il Mac.
+    @MainActor
+    func apply() {
+        switch self {
+        case .system: NSApp.appearance = nil
+        case .light: NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
+    }
+}
+
 extension Color {
     static func adaptive(light: NSColor, dark: NSColor) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in

@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum AppSection: String, CaseIterable, Identifiable, Hashable {
-    case dashboard, incomes, expenses, budget, savings, data
+    case dashboard, incomes, expenses, budget, savings, data, settings
 
     var id: String { rawValue }
 
@@ -13,6 +13,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .budget: return "Budget"
         case .savings: return "Risparmi"
         case .data: return "Dati e backup"
+        case .settings: return "Impostazioni"
         }
     }
 
@@ -24,6 +25,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .budget: return "gauge.with.dots.needle.67percent"
         case .savings: return "banknote.fill"
         case .data: return "externaldrive.fill"
+        case .settings: return "gearshape.fill"
         }
     }
 
@@ -34,7 +36,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         case .expenses: return Theme.expense
         case .budget: return Theme.warning
         case .savings: return Theme.savings
-        case .data: return .gray
+        case .data, .settings: return .gray
         }
     }
 }
@@ -76,6 +78,9 @@ struct ContentView: View {
             }
             pendingCommand = command
         }
+        .onChange(of: store.data.settings.appearance, initial: true) { _, appearance in
+            appearance.apply()
+        }
     }
 
     private var sidebar: some View {
@@ -91,8 +96,9 @@ struct ContentView: View {
             Section("Patrimonio") {
                 row(.savings)
             }
-            Section("Sicurezza") {
+            Section("Gestione") {
                 row(.data)
+                row(.settings)
             }
         }
         .listStyle(.sidebar)
@@ -117,6 +123,7 @@ struct ContentView: View {
         case .budget: BudgetView()
         case .savings: SavingsView(pendingCommand: $pendingCommand)
         case .data: DataBackupView()
+        case .settings: SettingsView()
         }
     }
 }

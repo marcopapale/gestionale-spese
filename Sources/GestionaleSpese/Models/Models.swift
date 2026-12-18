@@ -395,17 +395,38 @@ struct Asset: Identifiable, Codable, Hashable {
 
 // MARK: - Archivio completo
 
+/// Aspetto dell'app: automatico (come il Mac), chiaro o scuro.
+enum AppAppearance: String, Codable, CaseIterable, Identifiable {
+    case system, light, dark
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .system: return "Automatico"
+        case .light: return "Chiaro"
+        case .dark: return "Scuro"
+        }
+    }
+}
+
 struct AppSettings: Codable, Equatable {
+    /// Nome usato nel saluto della dashboard (vuoto = saluto senza nome).
+    var userName: String = ""
+    var appearance: AppAppearance = .system
     var autoBackup: Bool = true
     var backupRetention: Int = 30
     var backupFolderPath: String? = nil
 
     init() {}
 
-    enum CodingKeys: String, CodingKey { case autoBackup, backupRetention, backupFolderPath }
+    enum CodingKeys: String, CodingKey { case userName, appearance, autoBackup, backupRetention, backupFolderPath }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        userName = try c.decodeIfPresent(String.self, forKey: .userName) ?? ""
+        // Un valore sconosciuto non deve rendere illeggibile l'intero archivio.
+        appearance = (try? c.decodeIfPresent(AppAppearance.self, forKey: .appearance)) ?? .system
         autoBackup = try c.decodeIfPresent(Bool.self, forKey: .autoBackup) ?? true
         backupRetention = try c.decodeIfPresent(Int.self, forKey: .backupRetention) ?? 30
         backupFolderPath = try c.decodeIfPresent(String.self, forKey: .backupFolderPath)
