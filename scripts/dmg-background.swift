@@ -2,7 +2,7 @@
 // Uso: swift scripts/dmg-background.swift <cartella di destinazione>
 import AppKit
 
-let size = NSSize(width: 680, height: 460)
+let size = NSSize(width: 680, height: 380)
 let folder = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 
 let blue = NSColor(srgbRed: 0.36, green: 0.45, blue: 1.0, alpha: 1)
@@ -39,11 +39,10 @@ func draw() {
     glow(blue, 60, size.height - 20, 260)
     glow(violet, size.width - 40, 40, 280)
 
-    text("Gestionale Spese", top: 34, font: rounded(28, .bold), color: ink)
-    text("Trascina l'app nella cartella Applicazioni", top: 72, font: rounded(15, .medium), color: ink.withAlphaComponent(0.65))
+    text("Trascina l'app nella cartella Applicazioni", top: 46, font: rounded(20, .semibold), color: ink.withAlphaComponent(0.85))
 
-    // Freccia tra le due icone (centrate a 215 px dall'alto)
-    let y = size.height - 215
+    // Freccia tra le due icone (centrate a 195 px dall'alto)
+    let y = size.height - 195
     let arrow = NSBezierPath()
     arrow.move(to: NSPoint(x: 296, y: y))
     arrow.line(to: NSPoint(x: 380, y: y))
@@ -63,14 +62,6 @@ func draw() {
     context.clip()
     NSGradient(starting: blue, ending: violet)!.draw(in: NSRect(x: 285, y: y - 30, width: 110, height: 60), angle: 0)
     context.restoreGState()
-
-    // Istruzioni per il primo avvio. Restano visibili anche se il Finder mostra la barra dei pannelli (circa 32 px in meno).
-    let box = NSBezierPath(roundedRect: NSRect(x: 60, y: 46, width: size.width - 120, height: 74), xRadius: 16, yRadius: 16)
-    NSColor.white.withAlphaComponent(0.6).setFill()
-    box.fill()
-    text("Al primo avvio macOS potrebbe bloccare l'app", top: 352, font: rounded(13, .semibold), color: ink)
-    text("Vai in Impostazioni di Sistema › Privacy e sicurezza e premi “Apri comunque”.\nSu macOS 14: clic destro sull'app › Apri.",
-         top: 370, font: rounded(12, .regular), color: ink.withAlphaComponent(0.7))
 }
 
 for scale in [1, 2] {

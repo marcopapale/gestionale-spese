@@ -45,7 +45,7 @@ DEVICE="$(echo "$ATTACHED" | awk '/^\/dev\/disk/ {print $1; exit}')"
 MOUNT="/Volumes/$TEMP_NAME"
 [ -d "$MOUNT" ] || { echo "✗ Volume temporaneo non montato" >&2; exit 1; }
 
-# Contenuto 680x460 (come lo sfondo) più 28 px di barra del titolo
+# Contenuto 680x380 (come lo sfondo) più 28 px di barra del titolo
 osascript - "$TEMP_NAME" "$APP_NAME.app" <<'APPLESCRIPT' >/dev/null
 on run {diskName, appFile}
   with timeout of 60 seconds
@@ -57,14 +57,14 @@ on run {diskName, appFile}
       set toolbar visible of w to false
       set statusbar visible of w to false
       set pathbar visible of w to false
-      set bounds of w to {300, 160, 980, 648}
+      set bounds of w to {300, 160, 980, 568}
       set opts to icon view options of w
       set arrangement of opts to not arranged
       set icon size of opts to 128
       set text size of opts to 13
       set background picture of opts to file ".background:background.tiff" of vol
-      set position of item appFile of vol to {180, 215}
-      set position of item "Applicazioni" of vol to {500, 215}
+      set position of item appFile of vol to {180, 195}
+      set position of item "Applicazioni" of vol to {500, 195}
       update vol without registering applications
       delay 2
       close w
@@ -76,6 +76,28 @@ APPLESCRIPT
 # Il Finder scrive .DS_Store con un po' di ritardo
 for _ in $(seq 1 20); do [ -s "$MOUNT/.DS_Store" ] && break; sleep 0.5; done
 [ -s "$MOUNT/.DS_Store" ] || { echo "✗ Il Finder non ha salvato la disposizione della finestra" >&2; exit 1; }
+# Se sul Mac che crea il DMG è attiva "Mostra barra dei pannelli", il Finder la salva nella finestra: la spegniamo.
+# (Chi apre il DMG la vede comunque se ha attivato quella preferenza nel proprio Finder: un DMG non può nasconderla.)
+python3 - "$MOUNT/.DS_Store" <<'PYTHON'
+import plistlib, re, sys
+path = sys.argv[1]
+data = bytearray(open(path, "rb").read())
+start = data.index(b"bwspblob") + 12
+size = int.from_bytes(data[start - 4:start], "big")
+plist = bytes(data[start:start + size])
+settings = plistlib.loads(plist)
+if settings.get("ShowTabView"):
+    settings["ShowTabView"] = False
+    # Stessa lunghezza: nel plist binario "vero" (0x09) diventa "falso" (0x08).
+    candidates = [plist[:m.start()] + b"\x08" + plist[m.end():] for m in re.finditer(b"\x09", plist)]
+    def matches(candidate):
+        try:
+            return plistlib.loads(candidate) == settings
+        except Exception:
+            return False
+    data[start:start + size] = next(c for c in candidates if matches(c))
+    open(path, "r+b").write(data)
+PYTHON
 # Icona del volume: va aggiunta ora, perché il Finder la elimina mentre prepara la finestra
 cp "$MOUNT/$APP_NAME.app/Contents/Resources/AppIcon.icns" "$MOUNT/.VolumeIcon.icns"
 SetFile -a C "$MOUNT"
