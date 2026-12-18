@@ -95,13 +95,15 @@ struct DashboardView: View {
 private struct WelcomeCard: View {
     @Environment(DataStore.self) private var store
     @Binding var selection: AppSection?
+    @State private var appeared = 0
 
     var body: some View {
         Card(padding: 32) {
             VStack(alignment: .leading, spacing: 20) {
                 HStack(spacing: 16) {
                     IconBadge(icon: "sparkles", color: Theme.net, size: 54)
-                        .symbolEffect(.pulse, options: .repeating)
+                        .symbolEffect(.bounce, value: appeared)
+                        .onAppear { appeared += 1 }
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Benvenuto nel tuo gestionale")
                             .font(.title2.weight(.bold))

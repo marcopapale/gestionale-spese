@@ -305,12 +305,16 @@ struct EmptyStateView: View {
     var actionTitle: String? = nil
     var action: (() -> Void)? = nil
 
+    @State private var appeared = 0
+
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: icon)
                 .font(.system(size: 44, weight: .light))
                 .foregroundStyle(Theme.accentGradient)
-                .symbolEffect(.pulse, options: .repeating)
+                // Un solo rimbalzo all'apertura: un effetto continuo terrebbe la CPU sempre occupata.
+                .symbolEffect(.bounce, value: appeared)
+                .onAppear { appeared += 1 }
             Text(title).font(.title3.weight(.semibold))
             Text(message)
                 .font(.callout)
