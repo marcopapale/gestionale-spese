@@ -29,6 +29,22 @@ L'app viene installata in `~/Applications/Gestionale Spese.app`. A fine compilaz
 
 Per aggiornare l'app: `git pull && ./scripts/build-app.sh`.
 
+### Installare l'app su un altro Mac (DMG)
+
+```bash
+./scripts/make-dmg.sh
+```
+
+Crea `dist/Gestionale Spese.dmg`, che funziona su Mac Apple Silicon e Intel con macOS 14 o successivo. Sull'altro Mac non servono né Xcode né il codice:
+
+1. Apri il DMG e trascina **Gestionale Spese** su **Applications** (Applicazioni).
+2. Apri l'app. La prima volta macOS la blocca, perché non è autenticata ("notarizzata") da Apple:
+   - **macOS 15 o successivo**: chiudi l'avviso, vai in **Impostazioni di Sistema > Privacy e sicurezza**, scorri fino a Sicurezza e premi **Apri comunque**.
+   - **macOS 14**: fai clic destro sull'app, scegli **Apri** e conferma.
+3. Dalla volta successiva si apre normalmente.
+
+Il DMG contiene solo l'app, mai i tuoi dati: sull'altro Mac si parte da zero.
+
 Per lavorare sul codice si può anche aprire `Package.swift` con Xcode.
 
 ## Dove sono i dati

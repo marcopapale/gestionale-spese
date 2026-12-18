@@ -5,6 +5,7 @@
 #   ./scripts/build-app.sh            # compila e installa in ~/Applications
 #   ./scripts/build-app.sh --no-install   # crea solo dist/Gestionale Spese.app
 #   KEEP_BUILD=1 ./scripts/build-app.sh   # non cancella la cartella .build (ricompilazioni più veloci)
+#   UNIVERSAL=1 ./scripts/build-app.sh    # compila per Mac Apple Silicon e Intel (usato da make-dmg.sh)
 #
 # Per risparmiare spazio su disco, al termine la cartella .build viene eliminata.
 
@@ -27,8 +28,12 @@ for arg in "$@"; do
 done
 
 echo "▸ Compilazione (release)…"
-swift build -c release --product "$EXEC_NAME"
-BIN="$(swift build -c release --product "$EXEC_NAME" --show-bin-path)/$EXEC_NAME"
+BUILD_ARGS=(-c release --product "$EXEC_NAME")
+if [ "${UNIVERSAL:-0}" = "1" ]; then
+  BUILD_ARGS+=(--arch arm64 --arch x86_64)
+fi
+swift build "${BUILD_ARGS[@]}"
+BIN="$(swift build "${BUILD_ARGS[@]}" --show-bin-path)/$EXEC_NAME"
 
 echo "▸ Creazione bundle .app…"
 rm -rf "$APP"
@@ -76,7 +81,9 @@ if [ "$INSTALL" = "1" ]; then
   mkdir -p "$HOME/Applications"
   rm -rf "$HOME/Applications/$APP_NAME.app"
   cp -R "$APP" "$HOME/Applications/"
-  rm -rf "$DIST"
+  # Solo la .app temporanea: in dist può esserci anche il DMG.
+  rm -rf "$APP"
+  rmdir "$DIST" 2>/dev/null || true
   echo "✓ Installata in ~/Applications/$APP_NAME.app"
 else
   echo "✓ Creata in $APP"
