@@ -89,8 +89,8 @@ final class DataStore {
             }
         }
         backups.refresh(settings: data.settings)
-        if !data.isEmpty, let encoded = try? encodedData() {
-            backups.autoBackupIfNeeded(data: encoded, settings: data.settings)
+        if !data.hasNoRecords, let encoded = try? encodedData() {
+            backups.autoBackupIfNeeded(data: encoded, isEmpty: false, settings: data.settings)
         }
     }
 
@@ -110,7 +110,7 @@ final class DataStore {
             let encoded = try encodedData()
             try encoded.write(to: Paths.dataFile, options: .atomic)
             lastSaved = Date()
-            backups.autoBackupIfNeeded(data: encoded, settings: data.settings)
+            backups.autoBackupIfNeeded(data: encoded, isEmpty: data.hasNoRecords, settings: data.settings)
         } catch {
             showToast("Errore di salvataggio: \(error.localizedDescription)", icon: "exclamationmark.triangle.fill", isError: true)
         }

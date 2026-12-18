@@ -17,6 +17,7 @@ struct BackupFile: Identifiable, Hashable {
 @Observable
 final class BackupManager {
     private(set) var files: [BackupFile] = []
+    @ObservationIgnored private var verifiedBackup: BackupFile?
 
     static let autoPrefix = "backup-auto-"
     static let manualPrefix = "backup-manuale-"
@@ -74,13 +75,25 @@ final class BackupManager {
         return url
     }
 
-    /// Crea un backup automatico se l'ultimo ha più di 24 ore (o non esiste).
-    func autoBackupIfNeeded(data: Data, settings: AppSettings) {
-        guard settings.autoBackup else { return }
+    /// Crea un backup automatico se l'ultimo ha più di 24 ore, non esiste o non contiene dati.
+    /// Un archivio vuoto non viene mai salvato: occuperebbe il posto del primo backup utile.
+    func autoBackupIfNeeded(data: Data, isEmpty: Bool, settings: AppSettings) {
+        guard settings.autoBackup, !isEmpty else { return }
         refresh(settings: settings)
-        let lastAuto = files.first { !$0.isManual }?.date ?? .distantPast
-        guard Date().timeIntervalSince(lastAuto) > 60 * 60 * 24 else { return }
+        if let last = files.first(where: { !$0.isManual }),
+           Date().timeIntervalSince(last.date) <= 60 * 60 * 24,
+           hasRecords(last) { return }
         _ = try? createBackup(data: data, settings: settings, prefix: Self.autoPrefix)
+    }
+
+    /// `false` se il backup è vuoto o illeggibile. L'esito positivo viene ricordato per non rileggere il file a ogni salvataggio.
+    private func hasRecords(_ file: BackupFile) -> Bool {
+        if verifiedBackup == file { return true }
+        guard let raw = try? Data(contentsOf: file.url),
+              let content = try? DataStore.decoder().decode(AppData.self, from: raw),
+              !content.hasNoRecords else { return false }
+        verifiedBackup = file
+        return true
     }
 
     /// Mantiene solo gli ultimi N backup automatici. Quelli manuali non vengono mai cancellati.

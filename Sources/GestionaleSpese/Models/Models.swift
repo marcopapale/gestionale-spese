@@ -460,6 +460,9 @@ struct AppData: Codable {
 
     var isEmpty: Bool { incomes.isEmpty && expenses.isEmpty && assets.isEmpty }
 
+    /// Come `isEmpty`, ma tiene conto anche dei budget: non c'è proprio nulla da salvare.
+    var hasNoRecords: Bool { isEmpty && budgets.isEmpty }
+
     subscript(kind: TransactionKind) -> [Transaction] {
         get { kind == .income ? incomes : expenses }
         set {
